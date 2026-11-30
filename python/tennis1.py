@@ -56,8 +56,8 @@ class TennisGame1:
             result += "-"
             points = self.p2points
         result += POINT_NAMES[points]
-        player = 2
-        if player == 1:
+        second_player = 2
+        if second_player == 1:
             points = self.p1points
         else:
             result += "-"

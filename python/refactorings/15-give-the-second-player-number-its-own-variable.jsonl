@@ -1,0 +1,1 @@
+{"refactoring": "split-variable", "location": {"file": "tennis1.py", "start": {"line": 59, "column": 9}, "end": {"line": 59, "column": 9}, "selectionPattern": "(player) = 2"}, "options": {"newName": "second_player"}}
