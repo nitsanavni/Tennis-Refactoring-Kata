@@ -34,7 +34,7 @@ class TennisGame1:
             return self.regular_score()
 
     def tie_score(self):
-        return (TIE_SCORES.get(self.p1points, "Deuce"))
+        return TIE_SCORES.get(self.p1points, "Deuce")
 
     def advantage_or_win_score(self):
         lead = self.p1points - self.p2points
