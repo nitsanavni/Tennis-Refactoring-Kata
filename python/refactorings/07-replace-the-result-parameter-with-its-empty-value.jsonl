@@ -1,0 +1,1 @@
+{"refactoring": "replace-parameter-with-value", "location": {"file": "tennis1.py", "start": {"line": 38, "column": 35}, "end": {"line": 38, "column": 35}, "selectionPattern": "def _extracted3\\(self, (result)\\)"}, "options": {}}
