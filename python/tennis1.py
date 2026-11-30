@@ -12,34 +12,6 @@ TIE_SCORES = {
 }
 
 
-def tie_score(self):
-    return (TIE_SCORES.get(self.p1points, "Deuce"))
-
-
-def advantage_or_win_score(self):
-    lead = self.p1points - self.p2points
-    if lead == 1:
-        return "Advantage player1"
-    elif lead == -1:
-        return "Advantage player2"
-    elif lead >= 2:
-        return "Win for player1"
-    else:
-        return "Win for player2"
-
-
-def regular_score(self):
-    result = ""
-    for i in range(1, 3):
-        if i == 1:
-            points = self.p1points
-        else:
-            result += "-"
-            points = self.p2points
-        result += POINT_NAMES[points]
-    return result
-
-
 class TennisGame1:
     def __init__(self, player1_name, player2_name):
         self.player1_name = player1_name
@@ -55,8 +27,33 @@ class TennisGame1:
 
     def score(self):
         if self.p1points == self.p2points:
-            return tie_score(self)
+            return self.tie_score()
         elif self.p1points >= 4 or self.p2points >= 4:
-            return advantage_or_win_score(self)
+            return self.advantage_or_win_score()
         else:
-            return regular_score(self)
+            return self.regular_score()
+
+    def tie_score(self):
+        return (TIE_SCORES.get(self.p1points, "Deuce"))
+
+    def advantage_or_win_score(self):
+        lead = self.p1points - self.p2points
+        if lead == 1:
+            return "Advantage player1"
+        elif lead == -1:
+            return "Advantage player2"
+        elif lead >= 2:
+            return "Win for player1"
+        else:
+            return "Win for player2"
+
+    def regular_score(self):
+        result = ""
+        for i in range(1, 3):
+            if i == 1:
+                points = self.p1points
+            else:
+                result += "-"
+                points = self.p2points
+            result += POINT_NAMES[points]
+        return result
