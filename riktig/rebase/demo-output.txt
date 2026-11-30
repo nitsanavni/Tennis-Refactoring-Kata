@@ -1,0 +1,246 @@
+
+=== Base: Tennis 1 at 3fbea16, in a fresh repository at /private/tmp/claude-501/-Users-nitsanavni-code/c8b43d32-2a3e-40fa-b571-4cafd2de2fc3/scratchpad/demo
+TIE_SCORES = {
+    0: "Love-All",
+    1: "Fifteen-All",
+    2: "Thirty-All",
+}
+
+
+def tie_score(self):
+    return (TIE_SCORES.get(self.p1points, "Deuce"))
+
+    def score(self):
+        if self.p1points == self.p2points:
+            return tie_score(self)
+        elif self.p1points >= 4 or self.p2points >= 4:
+            return advantage_or_win_score(self)
+        else:
+            return regular_score(self)
+
+=== Agent A renames the TIE_SCORES table (recorded with riktig)
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr record -m Name the tie score table for what it holds steps/a.jsonl
+  tests: 33 passed, 198 deselected in 0.08s
+recorded 079c1aa r Name the tie score table for what it holds  (python/refactorings/01-name-the-tie-score-table-for-what-it-holds.jsonl)
+diff --git a/python/tennis1.py b/python/tennis1.py
+index 83d5ac0..1476c22 100644
+--- a/python/tennis1.py
++++ b/python/tennis1.py
+@@ -5,7 +5,7 @@ POINT_NAMES = {
+     3: "Forty",
+ }
+ 
+-TIE_SCORES = {
++TIE_SCORE_NAMES = {
+     0: "Love-All",
+     1: "Fifteen-All",
+     2: "Thirty-All",
+@@ -13,7 +13,7 @@ TIE_SCORES = {
+ 
+ 
+ def tie_score(self):
+-    return (TIE_SCORES.get(self.p1points, "Deuce"))
++    return (TIE_SCORE_NAMES.get(self.p1points, "Deuce"))
+ 
+ 
+ def advantage_or_win_score(self):
+
+=== Agent B inlines the call to tie_score in score() (recorded with riktig), on the same base
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr record -m Inline the tie score into score steps/b.jsonl
+  tests: 33 passed, 198 deselected in 0.09s
+recorded 7f609c5 r Inline the tie score into score  (python/refactorings/01-inline-the-tie-score-into-score.jsonl)
+diff --git a/python/tennis1.py b/python/tennis1.py
+index 83d5ac0..b71db1a 100644
+--- a/python/tennis1.py
++++ b/python/tennis1.py
+@@ -55,7 +55,7 @@ class TennisGame1:
+ 
+     def score(self):
+         if self.p1points == self.p2points:
+-            return tie_score(self)
++            return TIE_SCORES.get(self.p1points, "Deuce")
+         elif self.p1points >= 4 or self.p2points >= 4:
+             return advantage_or_win_score(self)
+         else:
+
+=== git rebase B onto A: the diffs touch different hunks, so it applies cleanly...
+$ git rebase agent-a
+Aplicando rebase (1/1)[KRebase aplicado satisfactoriamente y actualizado refs/heads/b-by-git.
+
+=== ...but the result is broken: score() now names a table that A renamed away
+    def score(self):
+        if self.p1points == self.p2points:
+            return TIE_SCORES.get(self.p1points, "Deuce")
+        elif self.p1points >= 4 or self.p2points >= 4:
+            return advantage_or_win_score(self)
+        else:
+            return regular_score(self)
+  tests: 5 failed, 28 passed, 198 deselected in 0.14s
+    
+        def score(self):
+            if self.p1points == self.p2points:
+    >           return TIE_SCORES.get(self.p1points, "Deuce")
+                       ^^^^^^^^^^
+    E           NameError: name 'TIE_SCORES' is not defined
+    
+    tennis1.py:58: NameError
+    =========================== short test summary info ============================
+    FAILED tests/tennis_test.py::test_get_score_most_games[0-0-Love-All-player1-player2-TennisGame1]
+    FAILED tests/tennis_test.py::test_get_score_most_games[1-1-Fifteen-All-player1-player2-TennisGame1]
+    FAILED tests/tennis_test.py::test_get_score_most_games[2-2-Thirty-All-player1-player2-TennisGame1]
+    FAILED tests/tennis_test.py::test_get_score_most_games[3-3-Deuce-player1-player2-TennisGame1]
+    FAILED tests/tennis_test.py::test_get_score_most_games[4-4-Deuce-player1-player2-TennisGame1]
+    5 failed, 28 passed, 198 deselected in 0.14s
+
+=== riktig rebase B onto A: B's step is re-located by its locator and re-proved by riktig on A's text
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr rebase agent-a
+riktig rebase of b-by-riktig onto agent-a (079c1aae50c1): 1 step(s) since c387ad13a6b2
+  tests: 33 passed, 198 deselected in 0.08s
+  replayed 7f609c563873 -> ea191a7  r Inline the tie score into score
+riktig rebase done: b-by-riktig is at ea191a7 on 079c1aae50c1 (0 judgment stops)
+    def score(self):
+        if self.p1points == self.p2points:
+            return TIE_SCORE_NAMES.get(self.p1points, "Deuce")
+        elif self.p1points >= 4 or self.p2points >= 4:
+            return advantage_or_win_score(self)
+        else:
+            return regular_score(self)
+  
+  agent-b (inlining) (author) / agent-b (inlining) (committer)
+  Recorded riktig-py inline-function: python/refactorings/02-inline-the-tie-score-into-score.jsonl
+  
+  Riktig-Version: RiktigRefactor.Python@3359c26
+  Riktig-Input-Sha256: 7e6f86f3faf6a7d4
+  Riktig-Agent: agent-b
+  Riktig-Replayed-From: 7f609c563873
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr verify-main
+sha        author     committer  decision             result       subject
+079c1aae5  agent-a    agent-a                         reproduced   r Name the tie score table for what it holds
+ea191a7c6  agent-b    agent-b                         reproduced   r Inline the tie score into score
+tests at HEAD: 33 passed, 198 deselected in 0.08s
+verify-main: OK
+
+=== A real conflict: agent C renamed tie_score itself, so B's locator matches nothing
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr record -m Name tie_score tied_score steps/c.jsonl
+  tests: 33 passed, 198 deselected in 0.08s
+recorded 977585e r Name tie_score tied_score  (python/refactorings/01-name-tie-score-tied-score.jsonl)
+
+=== git rebase B onto C: a textual conflict on the call line (git cannot say which is right)
+$ git rebase agent-c
+Aplicando rebase (1/1)Auto-fusionando python/tennis1.py
+CONFLICTO (contenido): Conflicto de fusión en python/tennis1.py
+error: no se pudo aplicar 7f609c5... r Inline the tie score into score
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+hint: You can instead skip this commit: run "git rebase --skip".
+hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+hint: Disable this message with "git config advice.mergeConflict false"
+No se pudo aplicar 7f609c5... r Inline the tie score into score
+python/tennis1.py
+
+=== riktig rebase B onto C stops for judgment
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr rebase agent-c
+riktig rebase of b-by-riktig-onto-c onto agent-c (977585ef9c53): 1 step(s) since c387ad13a6b2
+riktig rebase stopped at 7f609c563873 r Inline the tie score into score
+  authored by agent-b
+  reason: action 1 (inline-function): the locator 'return (tie_score)\\(self\\)' matches 0 times in tennis1.py
+
+The step needs judgment. Its actions are in /private/tmp/claude-501/-Users-nitsanavni-code/c8b43d32-2a3e-40fa-b571-4cafd2de2fc3/scratchpad/demo/.git/riktig-rebase/pending.jsonl.
+  - re-locate: edit the selectionPattern (or position) there, then
+      rr rebase --continue --decision relocated --reason '...'
+  - substitute: replace the actions with other riktig refactorings of the same intent, then
+      rr rebase --continue --decision substituted --reason '...'
+  - re-approve an override with a justification for the current code:
+      rr rebase --continue --decision override-reapproved --reason '...'
+  - drop the step:  rr rebase --skip --reason '...'
+  - give up:        rr rebase --abort
+
+(exit 2: stopped)
+
+=== RESOLVED BY HAND, as agent B would: the intent (inline the tie-score call) still applies; re-locate it
+{"refactoring": "inline-function", "location": {"file": "tennis1.py", "selectionPattern": "return (tied_score)\\(self\\)", "start": {"line": 58, "column": 20}, "end": {"line": 58, "column": 20}}, "options": {}}
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr rebase --continue --decision relocated --reason C renamed tie_score to tied_score; the call to inline is the same one
+  tests: 33 passed, 198 deselected in 0.08s
+  replayed 7f609c563873 -> 11bbc9b  r Inline the tie score into score  [relocated]
+riktig rebase done: b-by-riktig-onto-c is at 11bbc9b on 977585ef9c53 (1 judgment stops)
+    def score(self):
+        if self.p1points == self.p2points:
+            return TIE_SCORES.get(self.p1points, "Deuce")
+        elif self.p1points >= 4 or self.p2points >= 4:
+            return advantage_or_win_score(self)
+        else:
+            return regular_score(self)
+  Recorded riktig-py inline-function: python/refactorings/02-inline-the-tie-score-into-score.jsonl
+  
+  Riktig-Version: RiktigRefactor.Python@3359c26
+  Riktig-Input-Sha256: 382137b83ff248d2
+  Riktig-Agent: agent-b
+  Riktig-Replayed-From: 7f609c563873
+  Riktig-Replay: relocated
+  Riktig-Replay-Reason: C renamed tie_score to tied_score; the call to inline is the same one
+  Riktig-Replay-By: agent-b
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  
+
+=== A conflict to drop: agent D renamed tie_score differently (score_when_tied); replay it onto C
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr record -m Name tie_score score_when_tied steps/d.jsonl
+  tests: 33 passed, 198 deselected in 0.08s
+recorded f0979e7 r Name tie_score score_when_tied  (python/refactorings/01-name-tie-score-score-when-tied.jsonl)
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr rebase agent-c
+riktig rebase of agent-d onto agent-c (977585ef9c53): 1 step(s) since c387ad13a6b2
+riktig rebase stopped at f0979e7a8e07 r Name tie_score score_when_tied
+  authored by agent-d
+  reason: action 1 (rename): the locator '\\ndef (tie_score)\\(self\\)' matches 0 times in tennis1.py
+
+The step needs judgment. Its actions are in /private/tmp/claude-501/-Users-nitsanavni-code/c8b43d32-2a3e-40fa-b571-4cafd2de2fc3/scratchpad/demo/.git/riktig-rebase/pending.jsonl.
+  - re-locate: edit the selectionPattern (or position) there, then
+      rr rebase --continue --decision relocated --reason '...'
+  - substitute: replace the actions with other riktig refactorings of the same intent, then
+      rr rebase --continue --decision substituted --reason '...'
+  - re-approve an override with a justification for the current code:
+      rr rebase --continue --decision override-reapproved --reason '...'
+  - drop the step:  rr rebase --skip --reason '...'
+  - give up:        rr rebase --abort
+
+(exit 2: stopped)
+
+=== RESOLVED BY HAND, as agent D would: C already named it; renaming it again would be a naming fight, so drop
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr rebase --skip --reason C already renamed tie_score (to tied_score); a second rename is not this step's intent
+  dropped f0979e7a8e07 (empty commit 5ee3ff7 records the decision)
+riktig rebase done: agent-d is at 5ee3ff7 on 977585ef9c53 (1 judgment stops)
+5ee3ff7 agent-d (naming) | r Name tie_score score_when_tied
+977585e agent-c (naming) | r Name tie_score tied_score
+  Riktig-Agent: agent-d
+  Riktig-Replayed-From: f0979e7a8e07
+  Riktig-Replay: dropped
+  Riktig-Replay-Reason: C already renamed tie_score (to tied_score); a second rename is not this step's intent
+  Riktig-Replay-By: agent-d
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  
+
+=== A riktig refusal on replay: B's inline re-located by hand to a target riktig will not inline
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr rebase agent-c
+riktig rebase of b-refused onto agent-c (977585ef9c53): 1 step(s) since c387ad13a6b2
+riktig rebase stopped at 7f609c563873 r Inline the tie score into score
+  authored by agent-b
+  reason: action 1 (inline-function): the locator 'return (tie_score)\\(self\\)' matches 0 times in tennis1.py
+
+The step needs judgment. Its actions are in /private/tmp/claude-501/-Users-nitsanavni-code/c8b43d32-2a3e-40fa-b571-4cafd2de2fc3/scratchpad/demo/.git/riktig-rebase/pending.jsonl.
+  - re-locate: edit the selectionPattern (or position) there, then
+      rr rebase --continue --decision relocated --reason '...'
+  - substitute: replace the actions with other riktig refactorings of the same intent, then
+      rr rebase --continue --decision substituted --reason '...'
+  - re-approve an override with a justification for the current code:
+      rr rebase --continue --decision override-reapproved --reason '...'
+  - drop the step:  rr rebase --skip --reason '...'
+  - give up:        rr rebase --abort
+
+{"refactoring": "inline-function", "location": {"file": "tennis1.py", "selectionPattern": "def (tied_score)\\(self\\)", "start": {"line": 58, "column": 20}, "end": {"line": 58, "column": 20}}, "options": {}}
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr rebase --continue --decision relocated --reason try the def instead of the call
+still not replayable: riktig refused:
+  action 1 inline-function: refused: not-a-function-call: The cursor is on the def, not on a call.
+(exit 2: still stopped)
+$ /Users/nitsanavni/code/riktig/Tennis-Refactoring-Kata/riktig/rebase/rr rebase --abort
+aborted: b-refused is unchanged
