@@ -61,8 +61,14 @@ def recording_of(requests) -> str:
     return "\n".join(lines) + "\n"
 
 
-def apply_recording(root: Path, jsonl: str) -> None:
-    """Replay one recording on the files under root: all-or-nothing, the same way for one action or many."""
+def apply_recording(root: Path, jsonl: str, name: str = ".jsonl") -> None:
+    """Replay one recording on the files under root: all-or-nothing, the same way for one action or many.
+
+    A `.sh` recording is a pinned command, such as a formatter, run in root.
+    """
+    if name.endswith(".sh"):
+        subprocess.run(["bash", "-euo", "pipefail", "-c", jsonl], cwd=root, check=True, capture_output=True)
+        return
     workspace = Workspace.load(str(root))
     result = run_batch(parse_actions(jsonl, workspace), workspace, best_effort=False)
     if result.status != "success":
@@ -86,32 +92,47 @@ def riktig_version() -> str:
 _steps_seen = 0
 
 
+def command_step(message: str, command: str) -> None:
+    """An automated, non-riktig step (such as a pinned formatter), recorded as a .sh file and replayed the same way."""
+    _record(message, "a", command + "\n", ".sh", command.split()[1] if command.startswith("uvx") else command)
+
+
 def step(message: str, *requests) -> None:
+    if _skip():
+        return
+    requests = tuple(requests[0]()) if callable(requests[0]) else requests
+    jsonl = recording_of(requests)
+    kinds = ", ".join(sorted({json.loads(line)["refactoring"] for line in jsonl.splitlines()}))
+    _record(message, "r", jsonl, ".jsonl", f"riktig-py {kinds}", f"Riktig-Version: RiktigRefactor.Python@{riktig_version()}\n")
+
+
+def _skip() -> bool:
     """Steps that already have a recording are skipped, so a chain can be rerun after a failure."""
     global _steps_seen
     _steps_seen += 1
+    return _steps_seen < len(list((ROOT / RECORDINGS).glob("*.*"))) + 1
+
+
+def _record(message: str, intention: str, content: str, suffix: str, tool: str, trailers: str = "") -> None:
+    if suffix == ".sh" and _skip():
+        return
     recordings = ROOT / RECORDINGS
     recordings.mkdir(exist_ok=True)
-    number = len(list(recordings.glob("*.jsonl"))) + 1
-    if _steps_seen < number:
-        return
-    requests = tuple(requests[0]()) if callable(requests[0]) else requests
+    number = len(list(recordings.glob("*.*"))) + 1
     slug = re.sub(r"[^a-z0-9]+", "-", message.lower()).strip("-")[:50]
-    recording = recordings / f"{number:02d}-{slug}.jsonl"
-    jsonl = recording_of(requests)
+    recording = recordings / f"{number:02d}-{slug}{suffix}"
     input_sha = sha(_text())
 
-    apply_recording(ROOT, jsonl)
-    recording.write_text(jsonl)
+    apply_recording(ROOT, content, recording.name)
+    recording.write_text(content)
 
     tests = subprocess.run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/tennis_test.py"],
                            cwd=ROOT, capture_output=True, text=True)
-    kinds = ", ".join(sorted({json.loads(line)["refactoring"] for line in jsonl.splitlines()}))
-    print(f"{recording.name}: {kinds}: {tests.stdout.strip().splitlines()[-1]}")
+    print(f"{recording.name}: {tool}: {tests.stdout.strip().splitlines()[-1]}")
     if tests.returncode:
         sys.exit("TESTS FAILED")
-    commit = (f"r {message}\n\nRecorded riktig-py refactoring: {RECORDINGS}/{recording.name} ({kinds})\n\n"
-              f"Riktig-Version: RiktigRefactor.Python@{riktig_version()}\n"
+    commit = (f"{intention} {message}\n\nRecorded {tool}: {RECORDINGS}/{recording.name}\n\n"
+              f"{trailers}"
               f"Riktig-Input-Sha256: {input_sha}\n"
               f"Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n")
     subprocess.run(["git", "add", FILE, str(recording.relative_to(ROOT))], cwd=ROOT, check=True)

@@ -15,7 +15,7 @@ from riktigrefactor import (
     ReturnFromEachBranchRequest as ReturnEach,
 )
 
-from kata import at, span, step
+from kata import at, command_step, span, step
 
 DEF = r"(?:\A|\n)def "  # a module-level def, also at the very start of the file
 
@@ -48,3 +48,4 @@ step("Name the score functions, their locals, and the score-name tables", lambda
 step("Make the score functions methods of TennisGame1", lambda: [
     ToMethod(**at(DEF + rf"({name})\(self\)"), receiver="self", allow_open_class=True)
     for name in ("tie_score", "advantage_or_win_score", "regular_score")])
+command_step("Format with ruff, removing redundant parentheses", "uvx ruff@0.17.6 format --quiet tennis1.py")

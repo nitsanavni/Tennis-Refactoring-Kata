@@ -27,8 +27,8 @@ def file_at(ref: str, path: str) -> str:
 def replay(start_text: str, recordings: list[str]) -> str:
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / FILE).write_text(start_text)
-        for jsonl in recordings:
-            apply_recording(Path(tmp), jsonl)
+        for name, content in recordings:
+            apply_recording(Path(tmp), content, name)
         return (Path(tmp) / FILE).read_text()
 
 
@@ -36,7 +36,7 @@ failures = 0
 chain = []
 for commit in git("rev-list", "--reverse", f"{base}..HEAD", "--", f"python/{FILE}").split():
     message = git("log", "-1", "--format=%B", commit)
-    match = re.search(rf"{RECORDINGS}/(\S+\.jsonl)", message)
+    match = re.search(rf"{RECORDINGS}/(\S+\.(?:jsonl|sh))", message)
     if not match:
         print(f"{commit[:7]}  no recording: not verifiable")
         failures += 1
@@ -46,10 +46,10 @@ for commit in git("rev-list", "--reverse", f"{base}..HEAD", "--", f"python/{FILE
     claimed = re.search(r"Riktig-Input-Sha256: (\w+)", message)
     if claimed and claimed.group(1) != sha(before):
         print(f"{commit[:7]}  input hash differs from the recorded one")
-    ok = replay(before, [jsonl]) == file_at(commit, FILE)
+    ok = replay(before, [(match.group(1), jsonl)]) == file_at(commit, FILE)
     failures += not ok
     print(f"{commit[:7]}  {'reproduced' if ok else 'DIFFERS'}  {match.group(1)}")
-    chain.append(jsonl)
+    chain.append((match.group(1), jsonl))
 
 ok = replay(file_at(base, FILE), chain) == file_at("HEAD", FILE)
 failures += not ok
