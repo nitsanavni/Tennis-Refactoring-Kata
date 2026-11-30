@@ -1,0 +1,27 @@
+sha        author     committer  decision             result       subject
+f112a7abe  agent-4    agent-4                         reproduced   r Return the score from each branch
+0979662cd  agent-3    agent-3                         reproduced   r Name the Love score as a constant
+b1b547d72  agent-5    agent-5                         reproduced   r Extract the end-game point difference
+89382557a  agent-4    agent-4                         reproduced   r Return the end-game score from each branch
+56a4276ed  agent-2    agent-2                         reproduced   r Extract the tie score into a function
+005e2de3e  agent-2    agent-2                         reproduced   r Move the tie score function to module level
+ed094340c  agent-3    agent-3                         reproduced   r Name the Fifteen score as a constant
+334d99b9d  agent-3    agent-3                         reproduced   r Name the Thirty score as a constant
+e6fb561c3  agent-5    agent-5    dropped              dropped (empty) r Return the end-game score from each branch
+57e882a95  agent-3    agent-3                         reproduced   r Name the Forty score as a constant
+f8f0a9087  agent-3    agent-3                         reproduced   r Name Deuce as a constant
+c32019c52  agent-4    agent-4                         reproduced   r Inline the tie score
+e6cf5bba6  agent-3    agent-3                         reproduced   r Name the Advantage prefix as a constant
+885796ab0  agent-3    agent-3                         reproduced   r Name the Win for prefix as a constant
+296310469  agent-2    agent-2    override-reapproved  reproduced   r Make the tie score function a method
+705e9be4f  agent-1    agent-1    dropped              dropped (empty) r Name the players' score names
+809e4cf35  agent-1    agent-1                         reproduced   r Name the players' score names
+a5b249dc7  agent-1    agent-1                         reproduced   r Name the players' points attributes
+be98e1874  agent-2    agent-2    relocated            reproduced   r Extract the regular score into a function
+1600ff355  agent-2    agent-2                         reproduced   r Move the regular score function to module level
+0588f3fd0  agent-2    agent-2                         reproduced   r Inline the regular score local
+82978a229  agent-2    agent-2    override-reapproved  reproduced   r Make the regular score function a method
+52ba8d6a3  agent-1    agent-1                         reproduced   r Name the tie score local apart from its method
+f6124e9a4  agent-1    agent-1                         reproduced   r Name the regular score local apart from its method
+tests at origin/main: 33 passed, 198 deselected in 0.10s
+verify-main: OK
