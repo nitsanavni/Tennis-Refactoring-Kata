@@ -1,0 +1,1 @@
+{"refactoring": "inline-variable", "location": {"file": "tennis1.py", "start": {"line": 15, "column": 9}, "end": {"line": 15, "column": 9}, "selectionPattern": "(result) = \"\""}, "options": {}}

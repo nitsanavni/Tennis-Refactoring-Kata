@@ -12,7 +12,6 @@ class TennisGame1:
             self.p2points += 1
 
     def score(self):
-        result = ""
         if self.p1points == self.p2points:
             def _extracted1(self):
                 result = {
@@ -50,4 +49,4 @@ class TennisGame1:
                         3: "Forty",
                     }[temp_score]
                 return result
-            return _extracted3(self, result)
+            return _extracted3(self, "")
