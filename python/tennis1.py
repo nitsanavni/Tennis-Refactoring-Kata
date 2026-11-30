@@ -49,16 +49,9 @@ class TennisGame1:
 
     def regular_score(self):
         result = ""
-        if 1 == 1:
-            points = self.p1points
-        else:
-            result += "-"
-            points = self.p2points
+        points = self.p1points
         result += POINT_NAMES[points]
-        if 2 == 1:
-            points = self.p1points
-        else:
-            result += "-"
-            points = self.p2points
+        result += "-"
+        points = self.p2points
         result += POINT_NAMES[points]
         return result
