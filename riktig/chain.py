@@ -49,3 +49,22 @@ step("Make the score functions methods of TennisGame1", lambda: [
     ToMethod(**at(DEF + rf"({name})\(self\)"), receiver="self", allow_open_class=True)
     for name in ("tie_score", "advantage_or_win_score", "regular_score")])
 command_step("Format with ruff, removing redundant parentheses", "uvx ruff@0.17.6 format --quiet tennis1.py")
+
+# The loop in regular_score: unroll it, give the second player number its own variable, inline both numbers, and
+# simplify the conditions that become constant.
+from riktigrefactor import (  # noqa: E402
+    SimplifyConstantConditionRequest as Simplify,
+    SplitVariableRequest as Split,
+    UnrollLoopRequest as Unroll,
+)
+
+step("Name the loop variable player", lambda: [Rename(**at(r"for (i) in range\(1, 3\)"), new_name="player")])
+step("Unroll the loop over the two players", lambda: [Unroll(**at(r"(for) player in range\(1, 3\)"))])
+step("Give the second player number its own variable", lambda: [
+    Split(**at(r"(player) = 2"), new_name="second_player")])
+step("Inline the player numbers", lambda: [
+    Inline(**at(r"(player) = 1")), Inline(**at(r"(second_player) = 2"))])
+step("Simplify the constant conditions", lambda: [
+    Simplify(**at(r"(if) 1 == 1:")), Simplify(**at(r"(if) 2 == 1:"))])
+step("Give the second player's points their own variable", lambda: [
+    Split(**at(r"(points) = self\.p2points"), new_name="second_points")])
