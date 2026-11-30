@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Runs rr.py with the riktig library: git config riktig.src / riktig.python, or the env vars, or the default checkout.
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+checkout=/Users/nitsanavni/code/riktig/RiktigRefactor.Python
+src=${RIKTIG_SRC:-$(git config --get riktig.src || echo "$checkout/src")}
+python=${RIKTIG_PYTHON:-$(git config --get riktig.python || echo "$checkout/.venv/bin/python")}
+PYTHONPATH="$src" PYTHONDONTWRITEBYTECODE=1 exec "$python" "$here/rr.py" "$@"
