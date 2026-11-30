@@ -69,3 +69,22 @@ A diff never carries a proof from one text to another.
 - **Tests are a backstop, not the proof.** If tests fail after a step riktig accepted, `rr` stops; that means the proof's assumptions (such as no dynamic access) did not hold.
 - **Behavior, not intent, is preserved.** Two refactorings can each be safe and still undo each other's design (a rename and a rename back). Agents must judge that.
 - **Scope.** One workspace (`python/`), Python only, and a test command from `.riktig-rebase.json`.
+
+## Swarm
+
+```shell
+riktig/rebase/setup_swarm.sh            # /Users/nitsanavni/code/riktig/swarm: origin.git, agent-1..5, events.jsonl
+```
+
+Each agent works in its clone, following `AGENT-PROTOCOL.md` (copied into the clone at `riktig/rebase/`).
+Every `rr` command appends events (`step-recorded`, `rebase-start`, `replay-ok`, `judgment-stop`, `judgment-resolved`, `tests-pass`/`tests-fail`, `push-ok`/`push-rejected`) to `events.jsonl`, one JSON object per line.
+`rr verify-main origin/main [--json]` gives the per-commit table: sha, author agent, committer agent, replay decision, reproduced.
+
+**Kata: Tennis 6** (73 lines). Tennis 3 (27 lines) is too small for five agents; Tennis 6 has three branches, two duplicated `match` tables, typed locals, and literals everywhere, and riktig's extract-iife, extract-constant, extract-variable, rename and return-from-each-branch all apply to it (checked).
+Goals that overlap the way real work does:
+
+1. **naming**: names for `score1`/`score2`, `result`, the branch locals, and the players' points (an attribute rename needs `allowOpenClass`).
+2. **extracting**: the tie, end-game and regular scores as functions (extract-iife, move-to-module-level, convert-to-instance-method).
+3. **constants**: the score names (`"Love"`, ..., `"Deuce"`) as named constants (extract-constant, with additional occurrences).
+4. **simplifying**: the flow of `score()` (return-from-each-branch, inline-variable, remove-dead-assignment).
+5. **end-game**: the advantage-or-win branch (extract-variable for the point difference, naming it, simplifying the conditions).

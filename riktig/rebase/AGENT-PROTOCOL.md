@@ -42,7 +42,8 @@ If riktig refuses or the locator does not match exactly once, nothing is recorde
 Keep `step.jsonl` outside `python/` (for example `/tmp`), or anywhere untracked.
 
 Refactorings (options in parentheses): `rename` (newName, allowOpenClass), `extract-iife` (span), `extract-variable` (span, newName), `extract-constant` (span, name), `inline-variable`, `inline-function` (inlineAll), `move-to-module-level`, `convert-to-instance-method` (receiver, allowOpenClass), `remove-dead-assignment`, `return-from-each-branch`, `replace-parameter-with-value`, `unroll-loop`.
-`riktig-py skill` (or the riktig docs) describes each one.
+`riktig/rebase/rr skill` prints riktig's guide to each one and its refusals; it shows command-line options (`--new-name`), which are camelCase in a step (`newName`).
+For extract-constant, `additionalOccurrences` is a list of locations, each with its own `selectionPattern` and `"span": true`.
 
 ## 2. Integrate: the loop
 

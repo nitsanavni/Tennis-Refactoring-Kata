@@ -9,6 +9,7 @@ usage (through the `rr` wrapper, which picks the riktig checkout and its Python)
   rr test                            run the tests
   rr push                            push HEAD to origin/main, fast-forward only
   rr loop                            fetch, rebase onto origin/main, test, push; again when the push is rejected
+  rr skill                           print riktig's own guide to its refactorings (command-line syntax)
   rr verify-main [REF] [--json]      replay every commit from its parent, exactly, and run the tests at REF
 
 A recording is riktig batch JSONL whose every location carries both the resolved position and its locator,
@@ -606,6 +607,11 @@ def cmd_verify(args) -> int:
     return 1 if failures else 0
 
 
+def cmd_skill(args) -> int:
+    print((Path(riktigrefactor.__file__).parent / "SKILL.md").read_text())
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="rr", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -623,6 +629,7 @@ def main() -> int:
     rebase.add_argument("--reason")
     rebase.set_defaults(run=cmd_rebase)
     sub.add_parser("test").set_defaults(run=cmd_test)
+    sub.add_parser("skill").set_defaults(run=cmd_skill)
     sub.add_parser("push").set_defaults(run=cmd_push)
     loop = sub.add_parser("loop")
     loop.add_argument("--attempts", type=int, default=10)
