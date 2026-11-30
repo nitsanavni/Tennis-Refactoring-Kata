@@ -52,6 +52,6 @@ class TennisGame1:
         points = self.p1points
         result += POINT_NAMES[points]
         result += "-"
-        points = self.p2points
-        result += POINT_NAMES[points]
+        second_points = self.p2points
+        result += POINT_NAMES[second_points]
         return result

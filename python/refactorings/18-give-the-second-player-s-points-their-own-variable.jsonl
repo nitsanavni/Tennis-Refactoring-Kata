@@ -1,0 +1,1 @@
+{"refactoring": "split-variable", "location": {"file": "tennis1.py", "start": {"line": 55, "column": 9}, "end": {"line": 55, "column": 9}, "selectionPattern": "(points) = self\\.p2points"}, "options": {"newName": "second_points"}}
