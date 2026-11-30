@@ -19,6 +19,12 @@ ROOT = Path.home() / "code/riktig/Tennis-Refactoring-Kata/python"
 RIKTIG = Path.home() / "code/riktig/RiktigRefactor.Python"
 FILE = "tennis1.py"
 RECORDINGS = "refactorings"
+
+
+def use(file: str, recordings: str) -> None:
+    """Choose the kata file and where its recordings go (tennis1 predates this: refactorings/)."""
+    global FILE, RECORDINGS
+    FILE, RECORDINGS = file, recordings
 PY = sys.executable
 
 
@@ -110,15 +116,15 @@ def _skip() -> bool:
     """Steps that already have a recording are skipped, so a chain can be rerun after a failure."""
     global _steps_seen
     _steps_seen += 1
-    return _steps_seen < len(list((ROOT / RECORDINGS).glob("*.*"))) + 1
+    return _steps_seen < len(list((ROOT / RECORDINGS).glob("[0-9]*.*"))) + 1
 
 
 def _record(message: str, intention: str, content: str, suffix: str, tool: str, trailers: str = "") -> None:
     if suffix == ".sh" and _skip():
         return
     recordings = ROOT / RECORDINGS
-    recordings.mkdir(exist_ok=True)
-    number = len(list(recordings.glob("*.*"))) + 1
+    recordings.mkdir(parents=True, exist_ok=True)
+    number = len(list(recordings.glob("[0-9]*.*"))) + 1
     slug = re.sub(r"[^a-z0-9]+", "-", message.lower()).strip("-")[:50]
     recording = recordings / f"{number:02d}-{slug}{suffix}"
     input_sha = sha(_text())
@@ -126,7 +132,8 @@ def _record(message: str, intention: str, content: str, suffix: str, tool: str, 
     apply_recording(ROOT, content, recording.name)
     recording.write_text(content)
 
-    tests = subprocess.run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/tennis_test.py"],
+    tests = subprocess.run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/tennis_test.py",
+                            "-k", f"TennisGame{FILE.removeprefix('tennis').removesuffix('.py')}"],
                            cwd=ROOT, capture_output=True, text=True)
     print(f"{recording.name}: {tool}: {tests.stdout.strip().splitlines()[-1]}")
     if tests.returncode:

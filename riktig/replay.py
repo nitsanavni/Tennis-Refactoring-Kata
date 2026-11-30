@@ -1,6 +1,6 @@
 """Verify recorded refactorings by replaying them.
 
-usage: replay.py REPO BASE_REF   (only commits that change the refactored file are checked)
+usage: replay.py REPO BASE_REF [FILE RECORDINGS]   (only commits that change the refactored file are checked)
   1. Per commit: replay each commit's recording on its parent's file; the result must equal the commit's file.
   2. Whole chain: replay every recording, in order, on BASE_REF's file; the result must equal HEAD's file.
 """
@@ -11,9 +11,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-from kata import FILE, RECORDINGS, apply_recording, sha
+import kata
+from kata import apply_recording, sha
 
 repo, base = Path(sys.argv[1]), sys.argv[2]
+if len(sys.argv) > 3:
+    kata.use(sys.argv[3], sys.argv[4])
+FILE, RECORDINGS = kata.FILE, kata.RECORDINGS
 
 
 def git(*args: str) -> str:
