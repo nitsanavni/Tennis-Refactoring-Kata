@@ -89,11 +89,11 @@ class TennisGame2:
         return result
 
     def set_p1_score(self, number):
-        for i in range(number):
+        for _ in range(number):
             self.p1_score()
 
     def set_p2_score(self, number):
-        for i in range(number):
+        for _ in range(number):
             self.p2_score()
 
     def p1_score(self):

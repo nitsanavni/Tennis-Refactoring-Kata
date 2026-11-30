@@ -1,0 +1,2 @@
+{"refactoring": "rename", "location": {"file": "tennis2.py", "start": {"line": 92, "column": 13}, "end": {"line": 92, "column": 13}, "selectionPattern": "def set_p1_score\\(self, number\\):\\n        for (i) in"}, "options": {"newName": "_"}}
+{"refactoring": "rename", "location": {"file": "tennis2.py", "start": {"line": 96, "column": 13}, "end": {"line": 96, "column": 13}, "selectionPattern": "def set_p2_score\\(self, number\\):\\n        for (i) in"}, "options": {"newName": "_"}}
