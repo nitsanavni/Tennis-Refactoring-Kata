@@ -37,16 +37,19 @@ class TennisGame1:
                 return result
             result = _extracted2(self)
         else:
-            for i in range(1, 3):
-                if i == 1:
-                    temp_score = self.p1points
-                else:
-                    result += "-"
-                    temp_score = self.p2points
-                result += {
-                    0: "Love",
-                    1: "Fifteen",
-                    2: "Thirty",
-                    3: "Forty",
-                }[temp_score]
+            def _extracted3(self, result):
+                for i in range(1, 3):
+                    if i == 1:
+                        temp_score = self.p1points
+                    else:
+                        result += "-"
+                        temp_score = self.p2points
+                    result += {
+                        0: "Love",
+                        1: "Fifteen",
+                        2: "Thirty",
+                        3: "Forty",
+                    }[temp_score]
+                return result
+            result = _extracted3(self, result)
         return result
