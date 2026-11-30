@@ -1,3 +1,40 @@
+def _extracted1(self):
+    return ({
+        0: "Love-All",
+        1: "Fifteen-All",
+        2: "Thirty-All",
+    }.get(self.p1points, "Deuce"))
+
+
+def _extracted2(self):
+    minus_result = self.p1points - self.p2points
+    if minus_result == 1:
+        return "Advantage player1"
+    elif minus_result == -1:
+        return "Advantage player2"
+    elif minus_result >= 2:
+        return "Win for player1"
+    else:
+        return "Win for player2"
+
+
+def _extracted3(self):
+    result = ""
+    for i in range(1, 3):
+        if i == 1:
+            temp_score = self.p1points
+        else:
+            result += "-"
+            temp_score = self.p2points
+        result += {
+            0: "Love",
+            1: "Fifteen",
+            2: "Thirty",
+            3: "Forty",
+        }[temp_score]
+    return result
+
+
 class TennisGame1:
     def __init__(self, player1_name, player2_name):
         self.player1_name = player1_name
@@ -13,39 +50,8 @@ class TennisGame1:
 
     def score(self):
         if self.p1points == self.p2points:
-            def _extracted1(self):
-                return ({
-                    0: "Love-All",
-                    1: "Fifteen-All",
-                    2: "Thirty-All",
-                }.get(self.p1points, "Deuce"))
             return _extracted1(self)
         elif self.p1points >= 4 or self.p2points >= 4:
-            def _extracted2(self):
-                minus_result = self.p1points - self.p2points
-                if minus_result == 1:
-                    return "Advantage player1"
-                elif minus_result == -1:
-                    return "Advantage player2"
-                elif minus_result >= 2:
-                    return "Win for player1"
-                else:
-                    return "Win for player2"
             return _extracted2(self)
         else:
-            def _extracted3(self):
-                result = ""
-                for i in range(1, 3):
-                    if i == 1:
-                        temp_score = self.p1points
-                    else:
-                        result += "-"
-                        temp_score = self.p2points
-                    result += {
-                        0: "Love",
-                        1: "Fifteen",
-                        2: "Thirty",
-                        3: "Forty",
-                    }[temp_score]
-                return result
             return _extracted3(self)

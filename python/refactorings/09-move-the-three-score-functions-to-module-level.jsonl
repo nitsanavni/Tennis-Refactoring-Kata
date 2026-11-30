@@ -1,0 +1,3 @@
+{"refactoring": "move-to-module-level", "location": {"file": "tennis1.py", "start": {"line": 16, "column": 17}, "end": {"line": 16, "column": 17}, "selectionPattern": "def (_extracted1)\\("}, "options": {}}
+{"refactoring": "move-to-module-level", "location": {"file": "tennis1.py", "start": {"line": 24, "column": 17}, "end": {"line": 24, "column": 17}, "selectionPattern": "def (_extracted2)\\("}, "options": {}}
+{"refactoring": "move-to-module-level", "location": {"file": "tennis1.py", "start": {"line": 36, "column": 17}, "end": {"line": 36, "column": 17}, "selectionPattern": "def (_extracted3)\\("}, "options": {}}
