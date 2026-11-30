@@ -1,0 +1,119 @@
+"""Drive riktigrefactor as a library, recording every step.
+
+Each step: locate by regex, run the requests as one batch, write the files, run the tests, then commit the change
+together with its recording, refactorings/NN-slug.jsonl (batch format, workspace-relative), and push.
+The commit trailers name the riktig version and the hash of the input file, so the step can be replayed exactly.
+"""
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from riktigrefactor import Position, Workspace
+from riktigrefactor.batch import parse_actions, run_batch
+
+ROOT = Path.home() / "code/riktig/Tennis-Refactoring-Kata/python"
+RIKTIG = Path.home() / "code/riktig/RiktigRefactor.Python"
+FILE = "tennis1.py"
+RECORDINGS = "refactorings"
+PY = sys.executable
+
+
+def _text() -> str:
+    return (ROOT / FILE).read_text()
+
+
+def _position(text: str, offset: int) -> Position:
+    line_start = text.rfind("\n", 0, offset) + 1
+    return Position(text.count("\n", 0, offset) + 1, offset - line_start + 1)
+
+
+def _match(pattern: str) -> tuple[str, re.Match]:
+    text = _text()
+    matches = list(re.finditer(pattern, text, re.S))  # the same flags riktig uses for selectionPattern
+    if len(matches) != 1:
+        sys.exit(f"pattern {pattern!r} matched {len(matches)} times")
+    return text, matches[0]
+
+
+def at(pattern: str) -> dict:
+    """Cursor at the start of the pattern's single group."""
+    text, m = _match(pattern)
+    return {"file": FILE, "position": _position(text, m.start(1)), "selection_pattern": pattern}
+
+
+def span(pattern: str) -> dict:
+    """Range covering the pattern's single group."""
+    text, m = _match(pattern)
+    return {"file": FILE, "start": _position(text, m.start(1)), "end": _position(text, m.end(1)),
+            "selection_pattern": pattern}
+
+
+def recording_of(requests) -> str:
+    lines = []
+    for request in requests:
+        action = request.to_json("")
+        del action["workspace"]
+        lines.append(json.dumps(action))
+    return "\n".join(lines) + "\n"
+
+
+def apply_recording(root: Path, jsonl: str) -> None:
+    """Replay one recording on the files under root: all-or-nothing, the same way for one action or many."""
+    workspace = Workspace.load(str(root))
+    result = run_batch(parse_actions(jsonl, workspace), workspace, best_effort=False)
+    if result.status != "success":
+        for action in result.to_json()["results"]:
+            reasons = [(r["code"], r["message"]) for r in action.get("reasons", [])]
+            print(f"  line {action['line']} {action['refactoring']}: {action['status']} {reasons}")
+        sys.exit(1)
+    for path, text in workspace.apply_edits(result.edits).items():
+        (root / path).write_text(text)
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def riktig_version() -> str:
+    return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=RIKTIG, capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+_steps_seen = 0
+
+
+def step(message: str, *requests) -> None:
+    """Steps that already have a recording are skipped, so a chain can be rerun after a failure."""
+    global _steps_seen
+    _steps_seen += 1
+    recordings = ROOT / RECORDINGS
+    recordings.mkdir(exist_ok=True)
+    number = len(list(recordings.glob("*.jsonl"))) + 1
+    if _steps_seen < number:
+        return
+    requests = tuple(requests[0]()) if callable(requests[0]) else requests
+    slug = re.sub(r"[^a-z0-9]+", "-", message.lower()).strip("-")[:50]
+    recording = recordings / f"{number:02d}-{slug}.jsonl"
+    jsonl = recording_of(requests)
+    input_sha = sha(_text())
+
+    apply_recording(ROOT, jsonl)
+    recording.write_text(jsonl)
+
+    tests = subprocess.run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/tennis_test.py"],
+                           cwd=ROOT, capture_output=True, text=True)
+    kinds = ", ".join(sorted({json.loads(line)["refactoring"] for line in jsonl.splitlines()}))
+    print(f"{recording.name}: {kinds}: {tests.stdout.strip().splitlines()[-1]}")
+    if tests.returncode:
+        sys.exit("TESTS FAILED")
+    commit = (f"r {message}\n\nRecorded riktig-py refactoring: {RECORDINGS}/{recording.name} ({kinds})\n\n"
+              f"Riktig-Version: RiktigRefactor.Python@{riktig_version()}\n"
+              f"Riktig-Input-Sha256: {input_sha}\n"
+              f"Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n")
+    subprocess.run(["git", "add", FILE, str(recording.relative_to(ROOT))], cwd=ROOT, check=True)
+    subprocess.run(["git", "commit", "-q", "-F", "-"], cwd=ROOT, input=commit, text=True, check=True)
+    subprocess.run(["git", "push", "-q", "-u", "fork", "HEAD"], cwd=ROOT, check=True, capture_output=True)
