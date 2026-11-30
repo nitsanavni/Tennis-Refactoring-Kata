@@ -1,0 +1,1 @@
+{"refactoring": "unroll-loop", "location": {"file": "tennis1.py", "start": {"line": 52, "column": 9}, "end": {"line": 52, "column": 9}, "selectionPattern": "(for) player in range\\(1, 3\\)"}, "options": {}}
