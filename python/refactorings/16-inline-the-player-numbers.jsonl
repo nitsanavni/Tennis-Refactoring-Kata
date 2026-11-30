@@ -1,0 +1,2 @@
+{"refactoring": "inline-variable", "location": {"file": "tennis1.py", "start": {"line": 52, "column": 9}, "end": {"line": 52, "column": 9}, "selectionPattern": "(player) = 1"}, "options": {}}
+{"refactoring": "inline-variable", "location": {"file": "tennis1.py", "start": {"line": 59, "column": 9}, "end": {"line": 59, "column": 9}, "selectionPattern": "(second_player) = 2"}, "options": {}}
