@@ -1,0 +1,1 @@
+{"refactoring": "rename", "location": {"file": "tennis1.py", "start": {"line": 52, "column": 13}, "end": {"line": 52, "column": 13}, "selectionPattern": "for (i) in range\\(1, 3\\)"}, "options": {"newName": "player"}}
