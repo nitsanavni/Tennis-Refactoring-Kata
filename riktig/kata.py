@@ -12,11 +12,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+import riktigrefactor
 from riktigrefactor import Position, Workspace
 from riktigrefactor.batch import parse_actions, run_batch
 
 ROOT = Path.home() / "code/riktig/Tennis-Refactoring-Kata/python"
-RIKTIG = Path.home() / "code/riktig/RiktigRefactor.Python"
+# The riktig checkout whose code is imported: run with PYTHONPATH=<checkout>/src to use another one.
+RIKTIG = Path(riktigrefactor.__file__).resolve().parents[2]
 FILE = "tennis1.py"
 RECORDINGS = "refactorings"
 
@@ -91,8 +93,12 @@ def sha(text: str) -> str:
 
 
 def riktig_version() -> str:
-    return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=RIKTIG, capture_output=True, text=True,
-                          check=True).stdout.strip()
+    """The commit of the imported riktig code, marked `-dirty` when its source differs from that commit."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=RIKTIG, capture_output=True, text=True, check=True).stdout.strip()
+
+    dirty = git("status", "--porcelain", "--", "src")
+    return git("rev-parse", "--short", "HEAD") + ("-dirty" if dirty else "")
 
 
 _steps_seen = 0
