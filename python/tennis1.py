@@ -13,7 +13,6 @@ class TennisGame1:
 
     def score(self):
         result = ""
-        temp_score = 0
         if self.p1points == self.p2points:
             def _extracted1(self):
                 result = {
