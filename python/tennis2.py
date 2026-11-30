@@ -24,49 +24,49 @@ class TennisGame2:
         if self.p1points == self.p2points and self.p1points > 2:
             result = "Deuce"
 
-        p1res = ""
-        p2res = ""
+        player1_result = ""
+        player2_result = ""
         if self.p1points > 0 and self.p2points == 0:
             if self.p1points == 1:
-                p1res = "Fifteen"
+                player1_result = "Fifteen"
             if self.p1points == 2:
-                p1res = "Thirty"
+                player1_result = "Thirty"
             if self.p1points == 3:
-                p1res = "Forty"
+                player1_result = "Forty"
 
-            p2res = "Love"
-            result = p1res + "-" + p2res
+            player2_result = "Love"
+            result = player1_result + "-" + player2_result
         if self.p2points > 0 and self.p1points == 0:
             if self.p2points == 1:
-                p2res = "Fifteen"
+                player2_result = "Fifteen"
             if self.p2points == 2:
-                p2res = "Thirty"
+                player2_result = "Thirty"
             if self.p2points == 3:
-                p2res = "Forty"
+                player2_result = "Forty"
 
-            p1res = "Love"
-            result = p1res + "-" + p2res
+            player1_result = "Love"
+            result = player1_result + "-" + player2_result
 
         if self.p1points > self.p2points and self.p1points < 4:
             if self.p1points == 2:
-                p1res = "Thirty"
+                player1_result = "Thirty"
             if self.p1points == 3:
-                p1res = "Forty"
+                player1_result = "Forty"
             if self.p2points == 1:
-                p2res = "Fifteen"
+                player2_result = "Fifteen"
             if self.p2points == 2:
-                p2res = "Thirty"
-            result = p1res + "-" + p2res
+                player2_result = "Thirty"
+            result = player1_result + "-" + player2_result
         if self.p2points > self.p1points and self.p2points < 4:
             if self.p2points == 2:
-                p2res = "Thirty"
+                player2_result = "Thirty"
             if self.p2points == 3:
-                p2res = "Forty"
+                player2_result = "Forty"
             if self.p1points == 1:
-                p1res = "Fifteen"
+                player1_result = "Fifteen"
             if self.p1points == 2:
-                p1res = "Thirty"
-            result = p1res + "-" + p2res
+                player1_result = "Thirty"
+            result = player1_result + "-" + player2_result
 
         if self.p1points > self.p2points and self.p2points >= 3:
             result = "Advantage player1"

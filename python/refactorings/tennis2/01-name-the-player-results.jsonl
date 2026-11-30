@@ -1,0 +1,2 @@
+{"refactoring": "rename", "location": {"file": "tennis2.py", "start": {"line": 27, "column": 9}, "end": {"line": 27, "column": 9}, "selectionPattern": "(p1res) = \\\"\\\""}, "options": {"newName": "player1_result"}}
+{"refactoring": "rename", "location": {"file": "tennis2.py", "start": {"line": 28, "column": 9}, "end": {"line": 28, "column": 9}, "selectionPattern": "(p2res) = \\\"\\\""}, "options": {"newName": "player2_result"}}
