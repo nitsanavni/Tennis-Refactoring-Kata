@@ -1,0 +1,2 @@
+{"refactoring": "rename", "location": {"file": "tennis2.py", "start": {"line": 5, "column": 14}, "end": {"line": 5, "column": 14}, "selectionPattern": "self\\.(p1points) = 0"}, "options": {"newName": "player1_points", "allowOpenClass": true}}
+{"refactoring": "rename", "location": {"file": "tennis2.py", "start": {"line": 6, "column": 14}, "end": {"line": 6, "column": 14}, "selectionPattern": "self\\.(p2points) = 0"}, "options": {"newName": "player2_points", "allowOpenClass": true}}
