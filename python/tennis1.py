@@ -21,7 +21,7 @@ class TennisGame1:
                     2: "Thirty-All",
                 }.get(self.p1points, "Deuce")
                 return result
-            result = _extracted1(self)
+            return _extracted1(self)
         elif self.p1points >= 4 or self.p2points >= 4:
             def _extracted2(self):
                 minus_result = self.p1points - self.p2points
@@ -34,7 +34,7 @@ class TennisGame1:
                 else:
                     result = "Win for player2"
                 return result
-            result = _extracted2(self)
+            return _extracted2(self)
         else:
             def _extracted3(self, result):
                 for i in range(1, 3):
@@ -50,5 +50,4 @@ class TennisGame1:
                         3: "Forty",
                     }[temp_score]
                 return result
-            result = _extracted3(self, result)
-        return result
+            return _extracted3(self, result)

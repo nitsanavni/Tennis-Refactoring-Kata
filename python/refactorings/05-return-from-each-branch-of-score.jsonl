@@ -1,0 +1,1 @@
+{"refactoring": "return-from-each-branch", "location": {"file": "tennis1.py", "start": {"line": 54, "column": 16}, "end": {"line": 54, "column": 16}, "selectionPattern": "return (result)\\n$"}, "options": {}}
