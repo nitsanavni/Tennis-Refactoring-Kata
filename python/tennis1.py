@@ -14,25 +14,23 @@ class TennisGame1:
     def score(self):
         if self.p1points == self.p2points:
             def _extracted1(self):
-                result = {
+                return ({
                     0: "Love-All",
                     1: "Fifteen-All",
                     2: "Thirty-All",
-                }.get(self.p1points, "Deuce")
-                return result
+                }.get(self.p1points, "Deuce"))
             return _extracted1(self)
         elif self.p1points >= 4 or self.p2points >= 4:
             def _extracted2(self):
                 minus_result = self.p1points - self.p2points
                 if minus_result == 1:
-                    result = "Advantage player1"
+                    return "Advantage player1"
                 elif minus_result == -1:
-                    result = "Advantage player2"
+                    return "Advantage player2"
                 elif minus_result >= 2:
-                    result = "Win for player1"
+                    return "Win for player1"
                 else:
-                    result = "Win for player2"
-                return result
+                    return "Win for player2"
             return _extracted2(self)
         else:
             def _extracted3(self):

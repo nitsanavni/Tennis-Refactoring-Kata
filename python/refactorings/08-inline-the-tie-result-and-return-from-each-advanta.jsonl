@@ -1,0 +1,2 @@
+{"refactoring": "inline-variable", "location": {"file": "tennis1.py", "start": {"line": 17, "column": 17}, "end": {"line": 17, "column": 17}, "selectionPattern": "(result) = \\{\\n *0: \"Love-All\""}, "options": {}}
+{"refactoring": "return-from-each-branch", "location": {"file": "tennis1.py", "start": {"line": 35, "column": 24}, "end": {"line": 35, "column": 24}, "selectionPattern": "return (result)\\n *return _extracted2"}, "options": {}}
