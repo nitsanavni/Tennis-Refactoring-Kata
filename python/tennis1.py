@@ -15,11 +15,14 @@ class TennisGame1:
         result = ""
         temp_score = 0
         if self.p1points == self.p2points:
-            result = {
-                0: "Love-All",
-                1: "Fifteen-All",
-                2: "Thirty-All",
-            }.get(self.p1points, "Deuce")
+            def _extracted1(self):
+                result = {
+                    0: "Love-All",
+                    1: "Fifteen-All",
+                    2: "Thirty-All",
+                }.get(self.p1points, "Deuce")
+                return result
+            result = _extracted1(self)
         elif self.p1points >= 4 or self.p2points >= 4:
             minus_result = self.p1points - self.p2points
             if minus_result == 1:

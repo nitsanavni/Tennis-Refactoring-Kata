@@ -1,0 +1,1 @@
+{"refactoring": "extract-iife", "location": {"file": "tennis1.py", "start": {"line": 18, "column": 13}, "end": {"line": 22, "column": 42}, "selectionPattern": "(result = \\{\\s*0: \"Love-All\",.*?\\.get\\(self\\.p1points, \"Deuce\"\\))"}, "options": {}}
