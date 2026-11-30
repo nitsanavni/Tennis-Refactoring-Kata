@@ -35,6 +35,7 @@ from riktigrefactor import Workspace
 from riktigrefactor.batch import parse_actions, run_batch
 
 DECISIONS = ("relocated", "substituted", "override-reapproved", "dropped")
+ACN = r"^(?:[.^!@] )?[a-zA-Z] (?=[A-Z])"  # an Arlo's Commit Notation prefix, such as "r " or ". r "
 CO_AUTHOR = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 
@@ -223,7 +224,7 @@ def next_recording(message: str) -> Path:
     directory = TOP / ROOT / SETTINGS["recordings"]
     directory.mkdir(parents=True, exist_ok=True)
     number = len(list(directory.glob("[0-9]*.*"))) + 1
-    slug = re.sub(r"[^a-z0-9]+", "-", re.sub(r"^[.^!@] [a-zA-Z] ", "", message).lower()).strip("-")[:50]
+    slug = re.sub(r"[^a-z0-9]+", "-", re.sub(ACN, "", message).lower()).strip("-")[:50]
     return directory / f"{number:02d}-{slug}.jsonl"
 
 
@@ -273,6 +274,8 @@ def kinds_of(actions: list[dict]) -> str:
 # --- record ------------------------------------------------------------------------------------------------------
 
 def cmd_record(args) -> int:
+    if (state_dir() / "state.json").exists():
+        sys.exit("a riktig rebase is in progress: resolve it first (--continue, --skip or --abort)")
     if out("status", "--porcelain", "--", ROOT):
         sys.exit(f"{ROOT} has uncommitted changes: record steps on a clean tree")
     source = sys.stdin.read() if args.step == "-" else Path(args.step).read_text()
@@ -282,7 +285,7 @@ def cmd_record(args) -> int:
         recording, sha, files = apply_step(actions, args.message, notes, allow_overrides=bool(args.justify))
     except Stop as stop:
         sys.exit(f"not recorded: {stop}")
-    subject = args.message if re.match(r"^[.^!@] [a-zA-Z] ", args.message) else f"r {args.message}"
+    subject = args.message if re.match(ACN, args.message) else f"r {args.message}"
     trailers = {"Riktig-Version": f"RiktigRefactor.Python@{riktig_version()}", "Riktig-Input-Sha256": sha,
                 "Riktig-Agent": me(), "Riktig-Override-Justification": args.justify}
     sha_ = commit(subject, recording, kinds_of(actions), trailers, files)
@@ -469,6 +472,9 @@ def cmd_rebase(args) -> int:
         sys.exit("check out a branch first")
     base = out("merge-base", "HEAD", onto)
     todo = out("rev-list", "--reverse", "--no-merges", f"{base}..HEAD").split()
+    if base == onto:
+        print(f"{branch} is already on {args.onto} ({onto[:12]}): nothing to replay")
+        return 0
     print(f"riktig rebase of {branch} onto {args.onto} ({onto[:12]}): {len(todo)} step(s) since {base[:12]}")
     event("rebase-start", sha=onto[:12], detail=f"{len(todo)} steps onto {args.onto}")
     git("checkout", "-q", "--detach", onto)
@@ -490,8 +496,10 @@ def push() -> bool:
         print(f"  pushed {head} to origin/main")
         event("push-ok", sha=head)
         return True
-    print(f"  push rejected: {(result.stderr or result.stdout).strip().splitlines()[-1]}")
-    event("push-rejected", sha=head, detail=(result.stdout + result.stderr).strip()[-300:])
+    lines = (result.stdout + result.stderr).strip().splitlines()
+    reason = next((line.strip() for line in lines if "rejected" in line), lines[-1] if lines else "rejected")
+    print(f"  push rejected: {reason}")
+    event("push-rejected", sha=head, detail=reason)
     return False
 
 
